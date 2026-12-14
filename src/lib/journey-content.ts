@@ -85,3 +85,30 @@ export function isValidCalendarDate(value: string): boolean {
     parsed.getUTCDate() === day
   );
 }
+
+/**
+ * Validates a DD/MM/YYYY string against real calendar dates and returns
+ * both the normalized ISO date (YYYY-MM-DD) and formatted display string.
+ */
+export function parseDisplayDate(value: string): { isoDate: string; displayDate: string } | null {
+  const trimmed = value.trim();
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(trimmed);
+  if (!match) return null;
+
+  const dayStr = match[1];
+  const monthStr = match[2];
+  const yearStr = match[3];
+  if (!dayStr || !monthStr || !yearStr) return null;
+
+  const year = Number(yearStr);
+  const currentYear = new Date().getFullYear();
+  if (year < 1900 || year > currentYear) return null;
+
+  const isoDate = `${yearStr}-${monthStr}-${dayStr}`;
+  if (!isValidCalendarDate(isoDate)) return null;
+
+  return {
+    isoDate,
+    displayDate: `${dayStr}/${monthStr}/${yearStr}`,
+  };
+}
