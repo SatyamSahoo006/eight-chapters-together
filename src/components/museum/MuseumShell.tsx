@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Lock } from "lucide-react";
 
+import { Atmosphere } from "@/components/museum/Atmosphere";
 import { Button } from "@/components/ui/button";
 import { chapters } from "@/lib/journey-content";
 import { cn } from "@/lib/utils";
@@ -33,10 +34,8 @@ export function MuseumShell({
 
   return (
     <div className="museum-spotlight relative min-h-screen overflow-x-hidden bg-background text-foreground">
-      <div
-        aria-hidden="true"
-        className="museum-grain pointer-events-none fixed inset-0 z-0 opacity-70"
-      />
+      {/* Layered cinematic room — re-keys on chapter change so the room cross-fades. */}
+      <Atmosphere key={activeChapterIndex} chapterIndex={activeChapterIndex} />
 
       {/* Top architectural curatorial bar */}
       <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-md">

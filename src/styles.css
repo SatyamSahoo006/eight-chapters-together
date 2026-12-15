@@ -31,7 +31,10 @@
 
 @theme inline {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  /* Editorial display serif — headings, titles, oversized numerals. */
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  /* Delicate serif — letter body, pull quotes, italic flourishes. */
+  --font-accent: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -153,6 +156,140 @@
   background-size: 24px 24px;
 }
 
+/* ── Cinematic atmosphere ────────────────────────────────────────────────
+ * A fixed, six-layer backdrop behind every chapter: a warm fallback wash,
+ * the cinematic plate, a contrast scrim, directional light, drifting dust,
+ * a vignette and film grain. All layers are CSS backgrounds only — no <img>
+ * elements are ever created — so the exhibition stays photograph-free in the
+ * DOM while still reading as a lit room rather than a flat colour.
+ * The whole stack is pointer-events: none and aria-hidden.
+ */
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Layer 1 — warm wash so the frame is never a flat solid, even if a plate
+   fails to load or is still in flight. */
+.atmosphere__fallback {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 50% -10%, oklch(0.713 0.088 79.5 / 0.14) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 55% at 85% 105%, oklch(0.365 0.102 12.5 / 0.2) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 50% at 5% 80%, oklch(0.713 0.088 79.5 / 0.08) 0%, transparent 70%),
+    linear-gradient(180deg, oklch(0.185 0.006 248) 0%, oklch(0.145 0.005 248) 55%, oklch(0.12 0.005 248) 100%);
+}
+
+/* Layer 2 — the cinematic plate. Oversized and inset negatively so parallax
+   travel never exposes an edge. */
+.atmosphere__plate {
+  position: absolute;
+  inset: -6%;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: var(--focal, center);
+  opacity: var(--plate-opacity, 0.9);
+  transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0)
+    scale(var(--plate-scale, 1.04));
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: atmosphere-plate-in 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes atmosphere-plate-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1.1);
+  }
+}
+
+/* Layer 3 — contrast scrim. Keeps on-plate copy at or above 4.5:1. */
+.atmosphere__scrim {
+  position: absolute;
+  inset: 0;
+  background-image: var(--scrim);
+}
+
+/* Layer 4 — warm directional light. */
+.atmosphere__light {
+  position: absolute;
+  inset: 0;
+  background-image: var(--light);
+}
+
+/* Layer 4b — optional parchment overlay. Gives the stationery rooms the
+   tactile feel of aged paper without introducing an <img> element. */
+.atmosphere__overlay {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  background-size: 620px auto;
+  opacity: var(--overlay-opacity, 0.14);
+  mix-blend-mode: var(--overlay-blend, soft-light);
+}
+
+/* Layer 5 — slow drifting dust caught in the light. */
+.atmosphere__dust {
+  position: absolute;
+  inset: -25%;
+  background-image:
+    radial-gradient(circle at 20% 30%, oklch(0.938 0.021 85.2 / 0.5) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 70% 20%, oklch(0.938 0.021 85.2 / 0.4) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 45% 65%, oklch(0.713 0.088 79.5 / 0.45) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 85% 75%, oklch(0.938 0.021 85.2 / 0.35) 0 0.9px, transparent 1.4px),
+    radial-gradient(circle at 10% 85%, oklch(0.713 0.088 79.5 / 0.4) 0 1.1px, transparent 1.7px),
+    radial-gradient(circle at 60% 90%, oklch(0.938 0.021 85.2 / 0.3) 0 1px, transparent 1.5px);
+  background-size:
+    420px 420px,
+    560px 560px,
+    480px 480px,
+    640px 640px,
+    520px 520px,
+    700px 700px;
+  animation: atmosphere-dust 90s linear infinite;
+  opacity: 0.55;
+}
+
+@keyframes atmosphere-dust {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-6%, -8%, 0);
+  }
+}
+
+/* Layer 6 — vignette, pulling the eye to the centre of the frame. */
+.atmosphere__vignette {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    ellipse 85% 80% at 50% 45%,
+    transparent 35%,
+    oklch(0.105 0.005 248 / 0.55) 78%,
+    oklch(0.09 0.004 248 / 0.85) 100%
+  );
+}
+
+/* Layer 7 — fine film grain. Procedural, so nothing has to be downloaded. */
+.atmosphere__grain {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  opacity: 0.075;
+  mix-blend-mode: overlay;
+}
+
+/* Chapter change re-keys the plate so the room cross-fades in. */
+.atmosphere__plate-wrap {
+  position: absolute;
+  inset: 0;
+}
+
 @keyframes chapter-enter {
   from {
     opacity: 0;
@@ -170,6 +307,16 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-chapter-enter {
+    animation: none;
+  }
+
+  .atmosphere__plate {
+    animation: none;
+    transform: scale(1.04);
+    transition: none;
+  }
+
+  .atmosphere__dust {
     animation: none;
   }
 
